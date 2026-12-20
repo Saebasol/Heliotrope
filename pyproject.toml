@@ -1,6 +1,6 @@
 [project]
 name = "heliotrope"
-version = "8.2.4"
+version = "8.2.5"
 description = "Hitomi.la mirror api"
 readme = "README.md"
 requires-python = ">=3.13"
