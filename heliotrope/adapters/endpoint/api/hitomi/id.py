@@ -5,7 +5,9 @@ from sanic.blueprints import Blueprint
 from sanic.response import HTTPResponse, raw
 from sanic.views import HTTPMethodView
 from sanic_ext.extensions.openapi import openapi
-from yggdrasil.application.usecases.get.galleryinfo import GetAllGalleryinfoIdsUseCase
+from yggdrasil.application.usecases.get.galleryinfo import (
+    GetAllGalleryinfoIdsWithoutDeletedUseCase,
+)
 
 from heliotrope.infrastructure.sanic.app import HeliotropeRequest
 
@@ -19,7 +21,7 @@ class HitomiGalleryinfoView(HTTPMethodView):
         self,
         request: HeliotropeRequest,
     ) -> HTTPResponse:
-        ids = await GetAllGalleryinfoIdsUseCase(
+        ids = await GetAllGalleryinfoIdsWithoutDeletedUseCase(
             request.app.ctx.sa_galleryinfo_repository
         ).execute()
 

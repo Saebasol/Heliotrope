@@ -24,15 +24,20 @@ class HitomiInfoView(HTTPMethodView):
         try:
             info = await GetInfoUseCase(request.app.ctx.mongodb_repository).execute(id)
         except InfoNotFound:
+            if not -(2**31) <= id < 2**31:
+                raise
+            # A gallery removed from search is still available by ID.
             try:
+                galleryinfo = await GetGalleryinfoUseCase(
+                    request.app.ctx.sa_galleryinfo_repository
+                ).execute(id)
+            except GalleryinfoNotFound:
                 if request.app.config.DISABLE_ORIGIN_FALLBACK:
-                    raise
+                    raise InfoNotFound.from_id(id)
                 galleryinfo = await GetGalleryinfoUseCase(
                     request.app.ctx.hitomi_la_galleryinfo_repository
                 ).execute(id)
-                info = Info.from_galleryinfo(galleryinfo)
-            except GalleryinfoNotFound:
-                raise InfoNotFound(str(id))
+            info = Info.from_galleryinfo(galleryinfo)
 
         return json(info.to_dict())
 

@@ -2,7 +2,11 @@ from asyncio import AbstractEventLoop
 
 from sentry_sdk import init
 from sentry_sdk.integrations.sanic import SanicIntegration
-from yggdrasil.domain.exceptions import GalleryinfoNotFound, InfoNotFound
+from yggdrasil.domain.exceptions import (
+    GalleryinfoNotFound,
+    InfoNotFound,
+    SourceUnavailable,
+)
 from yggdrasil.infrastructure.hitomila import HitomiLa
 from yggdrasil.infrastructure.hitomila.repositories.galleryinfo import (
     HitomiLaGalleryinfoRepository,
@@ -38,7 +42,7 @@ from heliotrope.application.tasks.manager import TaskManager
 from heliotrope.application.tasks.refresh import RefreshggJS
 from heliotrope.infrastructure.sanic.app import Heliotrope
 from heliotrope.infrastructure.sanic.config import HeliotropeConfig
-from heliotrope.infrastructure.sanic.error import not_found
+from heliotrope.infrastructure.sanic.error import not_found, source_unavailable
 
 
 async def startup(heliotrope: Heliotrope, loop: AbstractEventLoop) -> None:
@@ -109,6 +113,7 @@ def create_app(config: HeliotropeConfig) -> Heliotrope:
     heliotrope.exception(  # pyright: ignore[reportUnknownMemberType]
         GalleryinfoNotFound, InfoNotFound
     )(not_found)
+    heliotrope.exception(SourceUnavailable)(source_unavailable)  # pyright: ignore[reportUnknownMemberType]
     heliotrope.config.update(config)
     heliotrope.blueprint(endpoint)
     heliotrope.before_server_start(startup)

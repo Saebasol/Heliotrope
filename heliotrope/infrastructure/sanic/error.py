@@ -10,3 +10,9 @@ async def not_found(request: HeliotropeRequest, exception: Exception) -> HTTPRes
         },
         status=404,
     )
+
+
+async def source_unavailable(
+    request: HeliotropeRequest, exception: Exception
+) -> HTTPResponse:
+    return json({"message": "Source temporarily unavailable."}, status=503)
