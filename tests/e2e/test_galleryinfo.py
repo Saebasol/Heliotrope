@@ -46,7 +46,7 @@ async def test_galleryinfo_from_origin_with_nhentaigalleryid(
 
 
 @pytest.mark.asyncio
-async def test_galleryinfo_without_nhentaigalleryid(
+async def test_galleryinfo_with_null_nhentaigalleryid(
     asgi_client: httpx.AsyncClient, heliotrope, sample_galleryinfo: Galleryinfo
 ):
     legacy = replace(
@@ -57,7 +57,29 @@ async def test_galleryinfo_without_nhentaigalleryid(
     response = await asgi_client.get(f"/api/hitomi/galleryinfo/{legacy.id}")
 
     assert response.status_code == 200
-    assert "nhentaigalleryid" not in response.json()
+    assert response.json()["nhentaigalleryid"] is None
+
+
+@pytest.mark.asyncio
+async def test_galleryinfo_from_origin_with_null_nhentaigalleryid(
+    asgi_client: httpx.AsyncClient,
+    heliotrope,
+    sample_galleryinfo: Galleryinfo,
+    monkeypatch: pytest.MonkeyPatch,
+):
+    origin = replace(
+        sample_galleryinfo, id=sample_galleryinfo.id + 1, nhentaigalleryid=None
+    )
+    monkeypatch.setattr(
+        heliotrope.ctx.hitomi_la_galleryinfo_repository,
+        "get_galleryinfo",
+        AsyncMock(return_value=origin),
+    )
+
+    response = await asgi_client.get(f"/api/hitomi/galleryinfo/{origin.id}")
+
+    assert response.status_code == 200
+    assert response.json()["nhentaigalleryid"] is None
 
 
 @pytest.mark.asyncio

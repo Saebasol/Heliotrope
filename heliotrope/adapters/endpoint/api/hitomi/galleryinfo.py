@@ -35,10 +35,7 @@ class HitomiGalleryinfoView(HTTPMethodView):
                 request.app.ctx.hitomi_la_galleryinfo_repository
             ).execute(id)
 
-        payload = RawGalleryinfo.from_galleryinfo(galleryinfo).to_dict()
-        if galleryinfo.nhentaigalleryid is None:
-            del payload["nhentaigalleryid"]
-        return json(payload)
+        return json(RawGalleryinfo.from_galleryinfo(galleryinfo).to_dict())
 
 
 hitomi_galleryinfo.add_route(HitomiGalleryinfoView.as_view(), "/<id:int>")
