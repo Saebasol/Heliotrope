@@ -183,3 +183,16 @@ jobs:
           docker buildx imagetools create \
             $(jq -cr '.tags | map("-t " + .) | join(" ")' <<< "$DOCKER_METADATA_OUTPUT_JSON") \
             $(printf '${{ env.REGISTRY }}/${{ steps.image.outputs.name }}@sha256:%s ' *)
+
+  build-and-push-image:
+    needs: [build-image, merge-image]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Verify platform builds and release manifest
+        run: |
+          test "${{ needs.build-image.result }}" = "success"
+          if [ "${{ github.event_name }}" = "release" ]; then
+            test "${{ needs.merge-image.result }}" = "success"
+          fi
